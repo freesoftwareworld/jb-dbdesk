@@ -1,0 +1,27 @@
+<idea-plugin>
+  <id>dev.dbdesk</id>
+  <name>DB Desk</name>
+  <vendor>DB Desk</vendor>
+  <version>1.0.1</version>
+  <idea-version since-build="261"/>
+  <description>Browse, query, edit and export PostgreSQL and SQLite data using bundled drivers.</description>
+  <depends>com.intellij.modules.platform</depends>
+  <depends optional="true" config-file="database-icons.xml">com.intellij.database</depends>
+  <extensionPoints>
+    <extensionPoint name="artwork" interface="dev.dbdesk.Artwork" dynamic="true"/>
+  </extensionPoints>
+  <extensions defaultExtensionNs="com.intellij">
+    <serviceViewContributor implementation="dev.dbdesk.QueryServices"/>
+    <fileIconProvider implementation="dev.dbdesk.TabIcon" order="first"/>
+    <fileType name="DB Desk SQLite" implementationClass="dev.dbdesk.SqliteFileType" fieldName="INSTANCE"/>
+    <fileTypeDetector implementation="dev.dbdesk.SqliteFileType$Detector"/>
+    <fileEditorProvider implementation="dev.dbdesk.SqliteEditorProvider" order="first"/>
+    <fileEditorProvider implementation="dev.dbdesk.DbEditorProvider"/>
+    <virtualFilePreCloseCheck implementation="dev.dbdesk.ConsoleCloseCheck"/>
+    <projectCloseHandler implementation="dev.dbdesk.ConsoleCloseCheck"/>
+    <toolWindow id="DB Desk" anchor="right" icon="AllIcons.Nodes.DataTables" factoryClass="dev.dbdesk.DeskFactory"/>
+    <applicationService serviceImplementation="dev.dbdesk.DeskSettings"/>
+    <applicationConfigurable parentId="tools" id="dev.dbdesk.settings" displayName="DB Desk"
+        instance="dev.dbdesk.DeskConfigurable"/>
+  </extensions>
+</idea-plugin>

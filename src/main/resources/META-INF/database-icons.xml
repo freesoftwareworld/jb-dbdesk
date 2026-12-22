@@ -1,0 +1,5 @@
+<idea-plugin>
+  <extensions defaultExtensionNs="dev.dbdesk">
+    <artwork implementation="dev.dbdesk.DatabaseArtwork"/>
+  </extensions>
+</idea-plugin>

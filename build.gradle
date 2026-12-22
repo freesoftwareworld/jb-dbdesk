@@ -1,0 +1,44 @@
+plugins { id 'java' }
+version = '1.0.1'
+repositories { mavenCentral() }
+def idea = providers.gradleProperty('ideaHome').orElse(providers.environmentVariable('IDEA_HOME')).getOrElse('/Applications/IntelliJ IDEA.app/Contents')
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    compileOnly fileTree(dir: "$idea/lib", include: '*.jar')
+    compileOnly files("$idea/plugins/DatabaseTools/lib/modules/intellij.database.jar")
+    implementation 'org.postgresql:postgresql:42.7.15'
+    implementation 'org.xerial:sqlite-jdbc:3.55.0.0'
+    implementation 'org.apache.commons:commons-csv:1.14.1'
+    implementation 'com.google.code.gson:gson:2.13.2'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs += '-proc:none'
+}
+tasks.register('buildPlugin', Zip) {
+    into('db-desk/lib') {
+        from tasks.jar
+        from configurations.runtimeClasspath
+    }
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
+assemble.dependsOn buildPlugin
+test {
+    systemProperty 'java.awt.headless', 'true'
+    inputs.property('postgresPort', System.getenv('DESK_TEST_PORT') ?: 'off')
+    testLogging { events 'passed', 'skipped', 'failed' }
+}
+
+tasks.register('prepareSandbox', Sync) {
+    dependsOn buildPlugin
+    from { zipTree(tasks.buildPlugin.archiveFile.get().asFile) }
+    into layout.buildDirectory.dir('sandbox/plugins')
+}
+tasks.register('runIde', Exec) {
+    dependsOn prepareSandbox
+    def sandbox = layout.buildDirectory.dir('sandbox').get().asFile
+    commandLine "$idea/MacOS/idea", "-Didea.config.path=$sandbox/config",
+        "-Didea.system.path=$sandbox/system", "-Didea.plugins.path=$sandbox/plugins",
+        "-Didea.log.path=$sandbox/log", "-Didea.no.platform.update=true"
+}
